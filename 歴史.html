@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷戦と世界経済・55年体制 短答クイズ</title>
+    <style>
+        body { font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; background-color: #f4f7f6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; color: #2c3e50; font-size: 1.5em; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .question-text { font-size: 1.2em; margin-bottom: 15px; font-weight: bold; line-height: 1.6; }
+        input[type="text"] { width: 100%; padding: 10px; font-size: 1.1em; border: 2px solid #ddd; border-radius: 5px; box-sizing: border-box; margin-bottom: 15px; }
+        button { background-color: #3498db; color: white; border: none; padding: 10px 20px; font-size: 1em; border-radius: 5px; cursor: pointer; display: inline-block; }
+        button:hover { background-color: #2980b9; }
+        .result { font-weight: bold; margin-top: 15px; font-size: 1.2em; }
+        .correct { color: #27ae60; }
+        .incorrect { color: #e74c3c; }
+        #list-view { display: none; }
+        .list-item { padding: 10px; border-bottom: 1px solid #eee; cursor: pointer; }
+        .list-item:hover { background-color: #f9f9f9; }
+        .nav-buttons { text-align: center; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>📚 歴史復習クイズ（冷戦・第三世界・55年体制）</h1>
+
+    <div class="nav-buttons">
+        <button onclick="startRandomQuiz()">ランダム出題</button>
+        <button onclick="showList()">問題一覧から選ぶ</button>
+    </div>
+
+    <!-- クイズ解答画面 -->
+    <div id="quiz-view" class="card">
+        <div id="q-category" style="color: #7f8c8d; font-size: 0.9em; margin-bottom: 5px;"></div>
+        <div id="q-text" class="question-text">ここへ問題が表示されます</div>
+        <input type="text" id="answer-input" placeholder="答えを入力してEnter" onkeypress="if(event.key === 'Enter') checkAnswer()">
+        <button onclick="checkAnswer()">答える</button>
+        <button onclick="showAnswer()" style="background-color: #95a5a6; margin-left: 10px;">答えを見る</button>
+        <div id="result-msg" class="result"></div>
+        <button id="next-btn" onclick="nextQuestion()" style="display:none; margin-top: 15px; width: 100%;">次の問題へ</button>
+    </div>
+
+    <!-- 問題一覧画面 -->
+    <div id="list-view" class="card">
+        <h2>問題一覧（クリックで出題）</h2>
+        <div id="question-list"></div>
+    </div>
+
+    <script>
+        const questions = [
+            // 1.jpg 集団防衛体制と核開発
+            { cat: "集団防衛と核開発", q: "第二次世界大戦後、西ヨーロッパ諸国とアメリカが設立した集団防衛機構（略称可）", a: "NATO" },
+            { cat: "集団防衛と核開発", q: "東南アジアで共産主義拡大を阻止するために結成された軍事同盟", a: "SEATO" },
+            { cat: "集団防衛と核開発", q: "西ドイツの再軍備に対抗し、ソ連と東ヨーロッパ諸国が結んだ条約", a: "ワルシャワ条約" },
+            { cat: "集団防衛と核開発", q: "1950年頃からアメリカで上院議員マッカーシーらが中心となって行った左翼・共産主義追放運動", a: "赤狩り" },
+            { cat: "集団防衛と核開発", q: "1954年、アメリカのビキニ環礁での水爆実験で被爆した日本のマグロ漁船", a: "第五福竜丸" },
+            
+            // 2.jpg 米ソ両大国と平和共存
+            { cat: "米ソ両大国と平和共存", q: "1953年のスターリン死後、ソ連の緊張緩和の動きを指す言葉", a: "雪どけ" },
+            { cat: "米ソ両大国と平和共存", q: "1956年の第20回共産党大会でスターリン批判を行ったソ連の指導者", a: "フルシチョフ" },
+            { cat: "米ソ両大国と平和共存", q: "1956年の反ソ暴動で、ワルシャワ条約機構からの脱退を打ち出したハンガリーの首相", a: "ナジ" },
+            { cat: "米ソ両大国と平和共存", q: "1957年、ソ連が打ち上げに成功した人類初の人工衛星", a: "スプートニク1号" },
+            { cat: "米ソ両大国と平和共存", q: "1961年、西ベルリンへの市民流出を防ぐため東ドイツが建設したもの", a: "ベルリンの壁" },
+
+            // 3(1).jpg 西ヨーロッパの経済復興
+            { cat: "西ヨーロッパの経済復興", q: "1945年イギリス総選挙で勝利し「ゆりかごから墓場まで」の社会保障を整備した内閣", a: "アトリー" },
+            { cat: "西ヨーロッパの経済復興", q: "1958年、アルジェリアの反乱を機に強力な権限をもつ新憲法を制定したフランスの体制", a: "第五共和政" },
+            { cat: "西ヨーロッパの経済復興", q: "第五共和政の初代大統領となり、アルジェリア独立を承認した人物", a: "ド＝ゴール" },
+            { cat: "西ヨーロッパの経済復興", q: "1952年、フランス外相シューマンの提案で設立されたヨーロッパ石炭鉄鋼共同体の略称", a: "ECSC" },
+            { cat: "西ヨーロッパの経済復興", q: "1958年、ECSC参加の6カ国によって成立したヨーロッパ経済共同体の略称", a: "EEC" },
+
+            // 5.pdf 第三世界の連携と試練①
+            { cat: "第三世界①", q: "1954年、周恩来とネルーの会談で発表された、主権尊重や内政不干渉などの原則", a: "平和五原則" },
+            { cat: "第三世界①", q: "1955年、インドネシアで開催され平和十原則を発表した会議（通称）", a: "バンドン会議" },
+            { cat: "第三世界①", q: "1957年、サハラ以南で初めてイギリスから独立した国", a: "ガーナ" },
+            { cat: "第三世界①", q: "新たに17の独立国がアフリカに誕生した1960年の呼び名", a: "アフリカの年" },
+            { cat: "第三世界①", q: "1963年、アフリカ諸国の連帯をめざし結成された機構（略称可）", a: "OAU" },
+
+            // 6.pdf 第三世界の連携と試練②
+            { cat: "第三世界②", q: "1952年のエジプト革命で国王を追放し、後に大統領となった人物", a: "ナセル" },
+            { cat: "第三世界②", q: "1956年、ナセルがアスワン＝ハイ＝ダム建設資金確保のために国有化したもの", a: "スエズ運河" },
+            { cat: "第三世界②", q: "1959年、カストロやゲバラらの革命によって親米政権が倒れた国", a: "キューバ" },
+            { cat: "第三世界②", q: "1946年、アルゼンチン大統領となり反米的ナショナリズムを掲げた人物", a: "ペロン" },
+
+            // 7.pdf 55年体制の成立と安保闘争
+            { cat: "55年体制", q: "1954年のMSA協定締結後、陸・海・空の3隊からなる組織として発足したもの", a: "自衛隊" },
+            { cat: "55年体制", q: "1955年11月、日本民主党と自由党が合流して誕生した保守政党", a: "自由民主党" },
+            { cat: "55年体制", q: "1960年、新安保条約の強行採決に対して「民主主義の擁護」を求めて学生や市民が包囲した場所", a: "国会" }
+        ];
+
+        let currentQIndex = 0;
+
+        function showView(viewId) {
+            document.getElementById('quiz-view').style.display = viewId === 'quiz' ? 'block' : 'none';
+            document.getElementById('list-view').style.display = viewId === 'list' ? 'block' : 'none';
+        }
+
+        function startRandomQuiz() {
+            currentQIndex = Math.floor(Math.random() * questions.length);
+            loadQuestion();
+            showView('quiz');
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQIndex];
+            document.getElementById('q-category').innerText = `【${q.cat}】`;
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('answer-input').value = "";
+            document.getElementById('result-msg').innerText = "";
+            document.getElementById('next-btn').style.display = "none";
+            document.getElementById('answer-input').focus();
+        }
+
+        function checkAnswer() {
+            const userAns = document.getElementById('answer-input').value.trim();
+            const correctAns = questions[currentQIndex].a;
+            const msgEl = document.getElementById('result-msg');
+            
+            if(userAns === correctAns) {
+                msgEl.innerText = "⭕ 正解！";
+                msgEl.className = "result correct";
+                document.getElementById('next-btn').style.display = "block";
+            } else {
+                msgEl.innerText = "❌ 惜しい！もう一度考えてみよう。";
+                msgEl.className = "result incorrect";
+            }
+        }
+
+        function showAnswer() {
+            const msgEl = document.getElementById('result-msg');
+            msgEl.innerText = `💡 答え: ${questions[currentQIndex].a}`;
+            msgEl.className = "result correct";
+            document.getElementById('next-btn').style.display = "block";
+        }
+
+        function nextQuestion() {
+            startRandomQuiz();
+        }
+
+        function showList() {
+            const listEl = document.getElementById('question-list');
+            listEl.innerHTML = "";
+            questions.forEach((q, index) => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML = `<strong>【${q.cat}】</strong> ${q.q}`;
+                item.onclick = () => {
+                    currentQIndex = index;
+                    loadQuestion();
+                    showView('quiz');
+                };
+                listEl.appendChild(item);
+            });
+            showView('list');
+        }
+
+        // 初期起動時
+        startRandomQuiz();
+    </script>
+</body>
+</html>
